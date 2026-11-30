@@ -9,6 +9,7 @@ xorg-xrandr
 xbindkeys
 brightnessctl
 alacritty
+tmux
 flameshot
 dunst
 ttf-liberation
