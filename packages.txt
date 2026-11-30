@@ -10,6 +10,7 @@ xbindkeys
 brightnessctl
 alacritty
 flameshot
+dunst
 ttf-liberation
 ttf-terminus-nerd
 

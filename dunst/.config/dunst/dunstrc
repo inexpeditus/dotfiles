@@ -1,0 +1,64 @@
+[global]
+    # Läge: uppe till höger, avstånd som matchar i3:s gaps (outer 6 + inner 2)
+    origin = top-right
+    offset = (8, 8)
+    width = 320
+    height = (0, 200)
+    notification_limit = 5
+    gap_size = 2
+    follow = none
+
+    # Utseende: svart bakgrund, ram på 1 px som i3:s fönsterkanter, inga rundade hörn
+    font = Liberation Mono 10
+    background = "#000000"
+    foreground = "#f9e5b8"
+    frame_width = 1
+    corner_radius = 0
+    padding = 6
+    horizontal_padding = 8
+    separator_height = 1
+    separator_color = frame
+
+    # Text
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    ellipsize = end
+    show_age_threshold = 60
+    stack_duplicates = true
+    hide_duplicate_count = false
+
+    # Ikoner
+    icon_position = left
+    min_icon_size = 0
+    max_icon_size = 32
+
+    # Förloppsmätare (t.ex. volym) i accentfärgen
+    highlight = "#ef8513"
+    progress_bar_frame_width = 0
+
+    # Behåll notisen så länge du är inaktiv
+    idle_threshold = 120
+
+    # Kontextmeny och länkar, samma dmenu-färger som din $mod+d
+    dmenu = /usr/bin/dmenu -p dunst -fn 'liberation 12' -i -nb '#f9e5b8' -nf '#222222' -sb '#ef8513' -sf '#222222'
+    browser = /usr/bin/firefox
+
+    # Mus: vänster = stäng, mitten = kör åtgärd, höger = stäng alla
+    mouse_left_click = close_current
+    mouse_middle_click = do_action, close_current
+    mouse_right_click = close_all
+
+[urgency_low]
+    foreground = "#888888"
+    frame_color = "#888888"
+    timeout = 5
+
+[urgency_normal]
+    frame_color = "#ef8513"
+    timeout = 10
+
+[urgency_critical]
+    frame_color = "#e05050"
+    highlight = "#e05050"
+    timeout = 0
