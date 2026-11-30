@@ -192,4 +192,6 @@ bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ to
 
 bindsym Print exec --no-startup-id flameshot gui
 exec_always --no-startup-id xrandr --output eDP1 --mode 1920x1200
+# Delayed, to hover a tooltip into view first
+bindsym Ctrl+Print exec --no-startup-id flameshot full --clipboard --path ~/screenshots --delay 3000
 exec_always --no-startup-id ~/.config/i3/scripts/bold-focus.sh
