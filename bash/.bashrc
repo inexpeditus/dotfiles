@@ -180,7 +180,6 @@ alias zap='~/roy/scripts/zip_and_send.sh' # keep unless syncthing once static ip
 alias t='~/roy/scripts/time2.sh' # stupid script to avoid basic math in milen - rename
 alias du_simple='du -h --max-depth=1 ./ | sort -hr'
 alias mmm='mpv --hwdec=auto .'
-alias mpv='prime-run mpv'
 
 # OAuth
 alias aws-totp='oathtool --totp -b "$(cat ~/roy/.totp_keys/.aws_inexpeditus)" | copy'
