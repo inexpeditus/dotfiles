@@ -97,3 +97,86 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 vim.g.suda_smart_edit = 1
+
+-- *.gpg: symmetric gpg, decrypted in memory only. The passphrase is kept in the
+-- buffer so saving re-encrypts without asking again.
+local function gpg(args, pass, input)
+  local cmd = { "gpg", "--batch", "--quiet", "--yes", "--pinentry-mode", "loopback", "--passphrase-fd", "0" }
+  vim.list_extend(cmd, args)
+  return vim.system(cmd, { stdin = pass .. "\n" .. input }):wait()
+end
+
+local gpg_group = vim.api.nvim_create_augroup("gpg", {})
+
+vim.api.nvim_create_autocmd("BufReadCmd", {
+  group = gpg_group,
+  pattern = "*.gpg",
+  callback = function(args)
+    -- Keep plaintext out of swap, undo and shada files.
+    vim.bo.swapfile = false
+    vim.bo.undofile = false
+    vim.o.shada = ""
+    local filetype = vim.filetype.match({ filename = args.file:gsub("%.gpg$", "") }) or "text"
+
+    local f = io.open(args.file, "rb")
+    if not f then
+      vim.bo.filetype = filetype
+      return
+    end
+    local data = f:read("a")
+    f:close()
+
+    local pass = vim.fn.inputsecret("Passphrase: ")
+    local res = gpg({ "--decrypt" }, pass, data)
+    if res.code ~= 0 then
+      vim.b.gpg_locked = true
+      vim.bo.modifiable = false
+      vim.notify("gpg: could not decrypt " .. args.file .. "\n" .. res.stderr, vim.log.levels.ERROR)
+      return
+    end
+    vim.b.gpg_pass = pass
+    local lines = vim.split(res.stdout, "\n", { plain = true })
+    if lines[#lines] == "" then
+      table.remove(lines)
+    end
+    -- Without undo history here, u right after opening cannot empty the buffer.
+    local undolevels = vim.bo.undolevels
+    vim.bo.undolevels = -1
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+    vim.bo.undolevels = undolevels
+    vim.bo.modified = false
+    vim.bo.filetype = filetype
+  end,
+})
+
+vim.api.nvim_create_autocmd("BufWriteCmd", {
+  group = gpg_group,
+  pattern = "*.gpg",
+  callback = function(args)
+    if vim.b.gpg_locked then
+      vim.notify("gpg: not saved, the file was never decrypted", vim.log.levels.ERROR)
+      return
+    end
+    local pass = vim.b.gpg_pass
+    if not pass then
+      pass = vim.fn.inputsecret("New passphrase: ")
+      if pass == "" or pass ~= vim.fn.inputsecret("Repeat passphrase: ") then
+        vim.notify("gpg: passphrases empty or not matching, not saved", vim.log.levels.ERROR)
+        return
+      end
+    end
+    local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n") .. "\n"
+    local tmp = args.file .. ".tmp"
+    local res = gpg({ "--symmetric", "--output", tmp }, pass, text)
+    if res.code ~= 0 then
+      os.remove(tmp)
+      vim.notify("gpg: encryption failed: " .. res.stderr, vim.log.levels.ERROR)
+      return
+    end
+    vim.uv.fs_chmod(tmp, tonumber("600", 8))
+    assert(os.rename(tmp, args.file))
+    vim.b.gpg_pass = pass
+    vim.bo.modified = false
+    vim.notify("gpg: encrypted " .. args.file)
+  end,
+})
