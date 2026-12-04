@@ -162,7 +162,7 @@ unset _ed
 alias sudo='sudo '       # lets aliases work after sudo
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
-alias bness='xrandr --output eDP1 --brightness'
+alias bness='xrandr --output eDP-1 --brightness'
 alias rlb='source ~/.bashrc'
 alias dirsizes='du -sh'
 alias ..='cd ..'
